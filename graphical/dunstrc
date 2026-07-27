@@ -20,7 +20,7 @@
 	show_age_threshold = 30
 	icon_position = left
 	max_icon_size = 64
-	icon_path = /run/current-system/sw/share/icons/Adwaita/16x16/mimetypes/:/run/current-system/sw/share/icons/Adwaita/16x16/devices/:/run/current-system/sw/share/icons/Adwaita/16x16/emblems/:/run/current-system/sw/share/icons/Adwaita/16x16/places/:/run/current-system/sw/share/icons/hicolor/48x48/status
+	icon_path = /run/current-system/sw/share/icons/Adwaita/16x16/mimetypes/:/run/current-system/sw/share/icons/Adwaita/16x16/devices/:/run/current-system/sw/share/icons/Adwaita/16x16/emblems/:/run/current-system/sw/share/icons/Adwaita/16x16/places/:/run/current-system/sw/share/icons/hicolor/48x48/status:/run/current-system/sw/share/icons/hicolor/48x48/apps
 
 	# Frame
 	frame_width = 1
