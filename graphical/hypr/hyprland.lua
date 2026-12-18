@@ -7,6 +7,8 @@ local function file_exists(path)
     return false
 end
 
+local layout = "dwindle" -- dwindle, hy3
+
 ------------------
 ---- MONITORS ----
 ------------------
@@ -47,7 +49,7 @@ hl.config({
             inactive_border = { colors = {"rgba(505050ee)"}, angle = 45 },
         },
 
-        layout = "hy3",
+        layout = layout,
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
         resize_on_border = false,
@@ -84,7 +86,7 @@ hl.curve("almostLinear",   { type = "bezier", points = { {0.5, 0.5},   {0.75, 1}
 hl.curve("quick",          { type = "bezier", points = { {0.15, 0},    {0.1, 1}     } })
 
 -- Default springs
-hl.curve("easy",           { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
+hl.curve("easy",           { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
 
 hl.animation({ leaf = "global",        enabled = true,  speed = 10,   bezier = "default" })
 hl.animation({ leaf = "border",        enabled = true,  speed = 5.39, bezier = "easeOutQuint" })
@@ -190,7 +192,7 @@ hl.config({
 hl.permission({ binary = "/run/current-system/sw/lib/libhy3.so", type = "plugin", mode = "allow" })
 hl.permission({ binary = "/run/current-system/sw/lib/libhypr-dynamic-cursors.so", type = "plugin", mode = "allow" })
 
-hl.permission({ binary = "/nix/store/[a-z0-9]{32}-grim-[0-9.]*/bin/grim", type = "screencopy", mode = "allow" })
+hl.permission({ binary = "/nix/store/[a-z0-9]{32}-flameshot-[0-9.]*/bin/flameshot", type = "screencopy", mode = "allow" })
 hl.permission({ binary = "/nix/store/[a-z0-9]{32}-xdg-desktop-portal-hyprland-[0-9.]*/libexec/.xdg-desktop-portal-hyprland-wrapped", type = "screencopy", mode = "allow" })
 hl.permission({ binary = "/nix/store/[a-z0-9]{32}-hyprlock-[0-9.]*/bin/hyprlock", type = "screencopy", mode = "allow" })
 
@@ -208,31 +210,57 @@ local hy3 = hl.plugin.hy3
 -- Move focus with mainMod + hjkl and Alacritty on mainMod+Return
 -- Move focused window with mainMod+Shift
 for key,direction in pairs({ ["H"] = "l", ["J"] = "d", ["K"] = "u", ["L"] = "r"}) do
-    hl.bind(mainMod .. " + " .. key, hy3.move_focus(direction))
-    hl.bind(mainMod .. " + SHIFT + " .. key, hy3.move_window(direction))
+    if layout == "dwindle" then
+        hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ direction = direction}))
+        hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction }))
+    else
+        hl.bind(mainMod .. " + " .. key, hy3.move_focus(direction))
+        hl.bind(mainMod .. " + SHIFT + " .. key, hy3.move_window(direction))
+    end
 end
 hl.bind(mainMod .. " + Return", hl.dsp.focus({ window = "class:Alacritty" }))
 
 -- Split current container
-hl.bind(mainMod .. " + T", hy3.change_group("tab"))
-hl.bind(mainMod .. " + V", hy3.change_group("v"))
-hl.bind(mainMod .. " + B", hy3.change_group("h"))
+if layout == "hy3" then
+    hl.bind(mainMod .. " + T", hy3.change_group("tab"))
+    hl.bind(mainMod .. " + V", hy3.change_group("v"))
+    hl.bind(mainMod .. " + B", hy3.change_group("h"))
+end
 
 -- Toggle fullscreen
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen("fullscreen", "toggle"))
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
 
 -- Kill active window
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 
 -- Mouse on hy3 tabs
-hl.bind("mouse:272", hy3.focus_tab({ index = 0, mouse = "require_hovered" }), { non_consuming = true })
+if layout == "hy3" then
+    hl.bind("mouse:272", hy3.focus_tab({ index = 0, mouse = "require_hovered" }), { non_consuming = true })
+end
 -- Move/resize window with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag())
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())
 
 -- Floating stuff
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float())
-hl.bind(mainMod .. " + Space", hy3.toggle_focus_layer())
+if layout == "dwindle" then
+    hl.bind(mainMod .. " + Space", function()
+        local w = hl.get_active_window()
+
+        if w == nil then
+            return
+        end
+
+        -- Toggle focus to the opposite layer
+        if w.floating then
+            hl.dispatch(hl.dsp.focus({ window = "tiled" }))
+        else
+            hl.dispatch(hl.dsp.focus({ window = "floating" }))
+        end
+    end)
+else
+    hl.bind(mainMod .. " + Space", hy3.toggle_focus_layer())
+end
 
 -- Lock
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("@DOTFILES@/scripts/hypr-lock"))
