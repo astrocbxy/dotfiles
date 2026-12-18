@@ -41,12 +41,3 @@ systemctl --user import-environment PATH
 if [ -z "${WAYLAND_DISPLAY}" ] && [ "x${XDG_VTNR}" = 'x1' ] && [ "${EUID}" != 0 ] && [ -z "${SSH_CONNECTION}" ] && [ -f "@DOTFILES@/local/graphical" ] && [ -f @DOTFILES@/local/wayland ]; then
 	exec systemd-cat -t uwsm uwsm start default
 fi
-
-# Start X11
-if [ -z "${DISPLAY}" ] && [ "x${XDG_VTNR}" = 'x1' ] && [ "${EUID}" != 0 ] && [ -z "${SSH_CONNECTION}" ] && [ -f "@DOTFILES@/local/graphical" ] && ! [ -f @DOTFILES@/local/wayland ]; then
-	export GTK2_RC_FILES="@HOME@/.config/gtk-2.0/gtkrc"
-	@DOTFILES@/scripts/startx
-	if [ "${?}" = 0 ]; then
-		exit
-	fi
-fi
