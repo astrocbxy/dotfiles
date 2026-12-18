@@ -34,6 +34,8 @@
 	keepBackup = false
 [url "git@github.com:"]
 	insteadOf = https://github.com/
+[url "git@gitlab.com:"]
+	insteadOf = https://gitlab.com/
 [url "git@git.helsinki.tools:"]
 	insteadOf = https://git.helsinki.tools/
 # fine-tune the override to avoid issues with cargo-edit
