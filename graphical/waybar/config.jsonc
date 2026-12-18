@@ -2,7 +2,15 @@
 {
   "position": "bottom",
   "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["hyprland/window"],
   "modules-right": ["pulseaudio", "custom/battery", "custom/default-route", "custom/dunst", "privacy", "custom/kimai", "load", "custom/temperature", "clock", "tray"],
+  "hyprland/workspaces": {
+    "format": "{id}: {name}"
+  },
+  "hyprland/window": {
+    "separate-outputs": true,
+    "expand": true
+  },
   "pulseaudio": {
     "scroll-step": 5,
     "format-muted": "muted",
@@ -68,7 +76,7 @@
         "days":     "<span color='#000000'><b>{}</b></span>",
         "weeks":    "<span color='#2222ff'><b>KW{:%V}</b></span>",
         "weekdays": "<span color='#2222ff'><b>{}</b></span>",
-        "today":    "<span color='#ff2222'><b>{}</b></span>"
+        "today":    "<span color='#ff2222'><u><b>{}</b></u></span>"
       }
     }
   },
