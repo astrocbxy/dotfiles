@@ -202,7 +202,12 @@ hl.permission({ binary = "/nix/store/[a-z0-9]{32}-xdg-desktop-portal-hyprland-[0
 ---- KEYBINDINGS ----
 ---------------------
 
-hl.config({ binds = { workspace_back_and_forth = true }})
+hl.config({
+    binds = {
+        workspace_back_and_forth = true,
+        scroll_event_delay = 0,
+    },
+})
 
 local mainMod = "SUPER"
 local hy3 = hl.plugin.hy3
@@ -329,6 +334,32 @@ hl.bind("mouse:277", hl.dsp.exec_cmd("busctl --user call org.mpris.MediaPlayer2.
 -- mainMod+Wheel for volume. Swapped for some reason
 hl.bind(mainMod .. " + mouse_down", hl.dsp.exec_cmd("@DOTFILES@/scripts/volume up"), { locked = true })
 hl.bind(mainMod .. " + mouse_up", hl.dsp.exec_cmd("@DOTFILES@/scripts/volume down"), { locked = true })
+
+-- Win+SHIFT+Wheel for the opacity of the active window
+local window_opacity = {}
+local function step_window_opacity(delta)
+    local window = hl.get_active_window()
+    if not window then
+        return
+    end
+    local current = window_opacity[window.address] or 1
+    local value = math.floor(math.min(1, math.max(0.1, current + delta)) * 10 + 0.5) / 10
+    window_opacity[window.address] = value
+    for _, prop in ipairs({ "opacity", "opacity_inactive" }) do
+        hl.dispatch(hl.dsp.window.set_prop({
+            prop = prop,
+            value = tostring(value),
+            window = "address:" .. window.address,
+        }))
+    end
+end
+hl.on("window.close", function(window)
+    if window then
+        window_opacity[window.address] = nil
+    end
+end)
+hl.bind(mainMod .. " + SHIFT + mouse_down", function() step_window_opacity(0.1) end)
+hl.bind(mainMod .. " + SHIFT + mouse_up", function() step_window_opacity(-0.1) end)
 
 -- Dunst
 hl.bind(mainMod .. " + code:34", hl.dsp.exec_cmd("dunstctl history-pop")) -- ü
