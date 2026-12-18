@@ -1,7 +1,7 @@
 [global]
 	# Position and size
 	width = 400
-	offset = (5, 25)
+	offset = (5, 5)
 	corner_radius = 5
 	follow = keyboard
 	padding = 10
