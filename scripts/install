@@ -40,6 +40,7 @@ linkfiles=(
 	"$HOME/.config/hypr/hyprpaper.conf:graphical/hypr/hyprpaper.conf|yes"
 	"$HOME/.config/dunst/dunstrc:graphical/dunstrc|yes"
 	"$HOME/.config/mimeapps.list:graphical/mimeapps.list|yes"
+	"$HOME/.local/share/applications/mimeapps.list:graphical/mimeapps.list|yes"
 	"$HOME/.config/flameshot/flameshot.ini:graphical/flameshot.ini|yes"
 	"$HOME/.config/alacritty.toml:graphical/alacritty.toml|yes"
 	"$HOME/.config/safeeyes/safeeyes.json:graphical/safeeyes.json|yes"
