@@ -11,7 +11,7 @@ if hash tmux 2>/dev/null; then
 		unset TMUX
 	fi
 	# Check if we already have an outer tmux
-	if [ -z "${OUTERTMUX}" ]; then
+	if [ -z "${OUTERTMUX}" ] && ! [ "${HERDR_ENV:-0}" = 1 ]; then
 		# Check if a base session exists
 		if [ "$(tmux -L "${tmuxname}" ls 2>/dev/null | grep "^${tmuxname}-base:" | wc -l)" = 0 ]; then
 			# Create new base session
