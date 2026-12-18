@@ -418,7 +418,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    -- Flameshot fixes
     name = "flameshot-fixes",
     match = {
         title = "^(flameshot)$",
@@ -426,23 +425,71 @@ hl.window_rule({
 
     no_anim = true,
     float = true,
-    move = {0, 0},
-    monitor = 0,
-    pin = true
+    move = { "window_w * 0.5", 0 },
+    no_shadow = true,
+    no_blur = true,
+    border_size = 0,
+    dim_around = true,
+    stay_focused = true,
+})
+
+hl.layer_rule({
+    name = "flameshot-layer",
+    match = {
+        namespace = "^(flameshot)$",
+    },
+
+    no_anim = true,
 })
 
 hl.window_rule({
-    -- Flameshot pin fixes
     name = "flameshot-pin",
     match = {
         title = "^(flameshot-pin)$",
     },
 
     border_size = 0,
+    -- Fallback around cursor
+    move = { "cursor_x-(window_w*0.5)", "cursor_y-(window_h*0.5)" },
     no_shadow = true,
     no_blur = true,
+    no_anim = true,
     float = true,
 })
+
+-- Place flameshot pins where the selection was
+-- QDataStream QRect (big-endian int32 left, top, right, bottom)
+local function flameshot_last_region()
+    local cache = os.getenv("XDG_CACHE_HOME") or (os.getenv("HOME") .. "/.cache")
+    for _, path in ipairs({ cache .. "/flameshot/flameshot/region.txt", cache .. "/flameshot/region.txt" }) do
+        local f = io.open(path, "rb")
+        if f then
+            local data = f:read(16)
+            f:close()
+            if data and #data == 16 then
+                return string.unpack(">i4i4i4i4", data)
+            end
+        end
+    end
+end
+
+hl.on("window.open", function(window)
+    if not window or window.title ~= "flameshot-pin" then
+        return
+    end
+    local left, top = flameshot_last_region()
+    local monitor = hl.get_monitor_at_cursor()
+    if not left or not monitor then
+        return
+    end
+    local pin_margin = 7 -- MARGIN in flameshot's pinwidget.cpp
+    hl.dispatch(hl.dsp.window.move({
+        window = "address:" .. window.address,
+        x = math.floor(monitor.x + left / monitor.scale - pin_margin),
+        y = math.floor(monitor.y + top / monitor.scale - pin_margin),
+        relative = false,
+    }))
+end)
 
 hl.window_rule({
     -- Forces focus onto Pinentry
