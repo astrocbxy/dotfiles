@@ -1,8 +1,6 @@
 [Default Applications]
 application/pdf=foxitreader.desktop
 image/png=feh.desktop
-x-scheme-handler/tg=telegramdesktop.desktop
-
 image/gif=firefox.desktop
 application/x-extension-htm=firefox.desktop
 application/x-extension-html=firefox.desktop
@@ -16,7 +14,6 @@ x-scheme-handler/chrome=firefox.desktop
 application/x-extension-xhtml=firefox.desktop
 application/x-extension-xht=firefox.desktop
 application/xhtml+xml=firefox.desktop
-
 x-scheme-handler/mailto=thunderbird.desktop
 message/rfc822=thunderbird.desktop
 application/x-extension-eml=thunderbird.desktop
@@ -26,6 +23,9 @@ x-scheme-handler/nntp=thunderbird.desktop
 x-scheme-handler/feed=thunderbird.desktop
 application/rss+xml=thunderbird.desktop
 application/x-extension-rss=thunderbird.desktop
+x-scheme-handler/about=firefox.desktop
+x-scheme-handler/unknown=firefox.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 
 [Added Associations]
 image/gif=firefox.desktop;
@@ -40,7 +40,6 @@ x-scheme-handler/feed=thunderbird.desktop;
 application/rss+xml=thunderbird.desktop;
 application/x-extension-rss=thunderbird.desktop;
 text/x-xslfo=firefox.desktop;
-text/html=google-chrome.desktop;
 text/plain=sublime_text_3.desktop;
 image/jpeg=gimp.desktop;
 application/x-bittorrent=transmission-gtk.desktop;
