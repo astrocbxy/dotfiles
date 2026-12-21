@@ -18,7 +18,15 @@ hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
-    scale    = "auto",
+    scale    = 1,
+})
+
+-- iPad second screen (headless, created by `ipad-screen`, streamed by Sunshine)
+hl.monitor({
+    output   = "IPAD",
+    mode     = "2388x1668@60",
+    position = "auto-right",
+    scale    = 2,
 })
 
 -----------------
@@ -27,7 +35,6 @@ hl.monitor({
 
 hl.on("hyprland.start", function ()
   hl.exec_cmd("hyprctl plugin load /run/current-system/sw/lib/libhy3.so")
-  hl.exec_cmd("hyprctl plugin load /run/current-system/sw/lib/libhypr-dynamic-cursors.so")
   hl.exec_cmd("systemctl --user import-environment DISPLAY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE")
   hl.exec_cmd("@DOTFILES@/graphical/wl-autostart")
 end)
@@ -115,21 +122,8 @@ hl.config({
         force_default_wallpaper = 0,
         vrr = 3, -- Enable VRR for videos/games
         focus_on_activate = true,
-        font_family = "IBM Plex Sand Bold"
+        font_family = "Roboto Condensed Bold"
     },
-
-    plugin = {
-        dynamic_cursors = {
-            mode = "tilt",
-            threshold = 4,
-            shake = {
-                enabled = true,
-                threshold = 6.0,
-                base = 2.0,
-                effects = true,
-            },
-        },
-    }
 })
 
 
@@ -141,7 +135,10 @@ hl.config({
     plugin = {
         hy3 = {
             node_collapse_policy = 0,
-            tab_first_window = true,
+            -- No tab bar when a window is alone on a workspace (Mod+T makes it a tab group)
+            tab_first_window = false,
+            -- Don't inset grouped windows (it left an uneven gap on one side)
+            group_inset = 0,
             autotile = { enable = true },
             tabs = {
                 height = 20,
@@ -150,7 +147,7 @@ hl.config({
                 blur = false,
 
                 text_center = true,
-                text_font = "IBM Plex Sans Bold",
+                text_font = "Roboto Condensed Bold",
 
                 colors = {
                     active = "rgba(1b68c6aa)",
@@ -180,6 +177,12 @@ hl.config({
     },
 })
 
+-- Disable the built-in touchpad
+hl.device({
+    name    = "syna8022:00-06cb:ce67-touchpad",
+    enabled = false,
+})
+
 -----------------------
 ----- PERMISSIONS -----
 -----------------------
@@ -190,11 +193,13 @@ hl.config({
     }
 })
 hl.permission({ binary = "/run/current-system/sw/lib/libhy3.so", type = "plugin", mode = "allow" })
-hl.permission({ binary = "/run/current-system/sw/lib/libhypr-dynamic-cursors.so", type = "plugin", mode = "allow" })
 
 hl.permission({ binary = "/nix/store/[a-z0-9]{32}-flameshot-[0-9.]*/bin/flameshot", type = "screencopy", mode = "allow" })
 hl.permission({ binary = "/nix/store/[a-z0-9]{32}-xdg-desktop-portal-hyprland-[0-9.]*/libexec/.xdg-desktop-portal-hyprland-wrapped", type = "screencopy", mode = "allow" })
 hl.permission({ binary = "/nix/store/[a-z0-9]{32}-hyprlock-[0-9.]*/bin/hyprlock", type = "screencopy", mode = "allow" })
+hl.permission({ binary = "/nix/store/[a-z0-9]{32}-sunshine-[0-9.]*/bin/.sunshine-wrapped", type = "screencopy", mode = "allow" })
+hl.permission({ binary = "/nix/store/[a-z0-9]{32}-wl-mirror-[0-9.]*/bin/wl-mirror", type = "screencopy", mode = "allow" })
+hl.permission({ binary = "/nix/store/[a-z0-9]{32}-wl-screenrec-[0-9.]*/bin/wl-screenrec", type = "screencopy", mode = "allow" })
 
 hl.permission({ binary = "/nix/store/[a-z0-9]{32}-xdg-desktop-portal-hyprland-[0-9.]*/libexec/.xdg-desktop-portal-hyprland-wrapped", type = "cursorpos", mode = "allow" })
 
@@ -224,6 +229,7 @@ for key,direction in pairs({ ["H"] = "l", ["J"] = "d", ["K"] = "u", ["L"] = "r"}
     end
 end
 hl.bind(mainMod .. " + Return", hl.dsp.focus({ window = "class:Alacritty" }))
+hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.focus({ window = "class:herdr-app" }))
 
 -- Split current container
 if layout == "hy3" then
@@ -266,6 +272,7 @@ if layout == "dwindle" then
 else
     hl.bind(mainMod .. " + Space", hy3.toggle_focus_layer())
 end
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.pin())
 
 -- Lock
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd("@DOTFILES@/scripts/hypr-lock"))
@@ -279,8 +286,8 @@ for i = 1, 10 do
 end
 hl.bind(mainMod .. " + I", hl.dsp.focus({ workspace = "previous" }))
 hl.bind(mainMod .. " + O", hl.dsp.focus({ workspace = "next" }))
-hl.bind(mainMod .. " + SHIFT + I", hl.dsp.window.move({ workspace = "previous" }))
-hl.bind(mainMod .. " + SHIFT + O", hl.dsp.window.move({ workspace = "next" }))
+hl.bind(mainMod .. " + SHIFT + I", hl.dsp.workspace.move({ monitor = "l" }))
+hl.bind(mainMod .. " + SHIFT + O", hl.dsp.workspace.move({ monitor = "r" }))
 hl.bind(mainMod .. " + S", function()
     local ws = hl.get_active_workspace()
     -- Find monitors that are not eDP-1
@@ -309,7 +316,11 @@ hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.move({ workspace = "special:mag
 -- Launchers
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("fuzzel"))
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("@DOTFILES@/scripts/hypr-windowmenu"))
-hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd("flameshot gui"))
+-- Screenshot (script from 2configs/chris/hyprland.nix): monitor under the cursor,
+-- frozen fullscreen in satty; draw/crop, Enter or Ctrl+C copies, Ctrl+S saves to /tmp.
+-- Shift: menu with region, region after 3.5 s, and start/stop region recording
+hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd("screenshot"))
+hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd("screenshot menu"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("@DOTFILES@/scripts/power-menu"), { non_consuming = true })
 hl.bind(mainMod .. " + SHIFT + CTRL + ALT + L", hl.dsp.exec_cmd("firefox https://linkedin.com"))
 
@@ -490,6 +501,41 @@ hl.on("window.open", function(window)
         relative = false,
     }))
 end)
+
+hl.window_rule({
+    -- Satty annotation window floats on top instead of being tiled
+    name = "satty-float",
+    match = {
+        class = "^(com\\.gabm\\.satty)$",
+    },
+
+    no_anim = true,
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    -- Video Trimmer opens after a screen recording (screenshot menu)
+    name = "video-trimmer-float",
+    match = {
+        class = "^(org\\.gnome\\.gitlab\\.YaLTeR\\.VideoTrimmer)$",
+    },
+
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    -- Open wl-mirror floating at a usable size (iPad is 4:3)
+    name = "wl-mirror-float",
+    match = {
+        class = "^(at\\.yrlf\\.wl_mirror)$",
+    },
+
+    float = true,
+    size = {1200, 900},
+    center = true,
+})
 
 hl.window_rule({
     -- Forces focus onto Pinentry

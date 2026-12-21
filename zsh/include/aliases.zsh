@@ -61,3 +61,4 @@ alias deploy=/var/src/helsinki/0scripts/deploy
 # Includes
 source "$zshincl/git-aliases.zsh"
 source "$zshincl/grep.zsh"
+[[ -r "$zshincl/aliases-local.zsh" ]] && source "$zshincl/aliases-local.zsh"

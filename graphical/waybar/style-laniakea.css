@@ -1,0 +1,7 @@
+/* laniakea: shared style with a slightly bigger laptop-panel bar.
+   Loaded via `waybar -s` from 1systems/laniakea/configuration.nix */
+@import url("style.css");
+
+window#waybar.laptop * {
+    font-size: 15px;
+}

@@ -11,7 +11,7 @@
 	separator_color = frame
 
 	# Contents
-	font = Noto Sans Regular 10
+	font = Roboto Condensed 10
 	line_height = 1
 	markup = strip
 	format = "<span size='small'>%a %p</span>\n<b>%s</b>\n%b"

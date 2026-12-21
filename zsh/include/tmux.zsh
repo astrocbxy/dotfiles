@@ -2,7 +2,9 @@
 ## Try to launch tmux
 ################
 
-if hash tmux 2>/dev/null; then
+# Skip for `zsh -i -c '...'` (e.g. herdr-app's installed-agent check) and without a tty
+# Skip inside herdr-app terminals (herdr-core sets HC_TERMINAL_SOCKET)
+if [ -z "${HC_TERMINAL_SOCKET}" ] && [ -z "${ZSH_EXECUTION_STRING}" ] && [ -t 0 ] && [ -t 1 ] && hash tmux 2>/dev/null; then
 	tmuxname='autoattach'
 
 	# TMUX -> OUTERTMUX

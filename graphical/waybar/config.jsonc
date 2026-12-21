@@ -1,86 +1,39 @@
 // vi: sw=2 et
-{
-  "position": "bottom",
-  "modules-left": ["hyprland/workspaces"],
-  "modules-center": ["hyprland/window"],
-  "modules-right": ["pulseaudio", "custom/battery", "custom/default-route", "custom/dunst", "privacy", "custom/kimai", "load", "custom/temperature", "clock", "tray"],
-  "hyprland/workspaces": {
-    "format": "{id}: {name}"
+// One bar per monitor type. Module settings live in modules.jsonc;
+// keys set here take precedence over the included file.
+[
+  {
+    // Laptop panel
+    "name": "laptop",
+    "output": "eDP-1",
+    "include": ["@DOTFILES@/graphical/waybar/modules.jsonc"],
+    "position": "bottom",
+    "modules-left": ["hyprland/workspaces"],
+    "modules-center": ["hyprland/window"],
+    "modules-right": ["pulseaudio", "custom/battery", "custom/ip", "custom/disk", "custom/memory", "custom/dunst", "idle_inhibitor", "privacy", "custom/kello", "load", "custom/temperature", "clock", "tray"],
+    "tray": { "spacing": 5, "icon-size": 16 }
   },
-  "hyprland/window": {
-    "separate-outputs": true,
-    "expand": true
+  {
+    // All external (large) monitors: bigger tray icons, font size in style.css
+    "name": "large",
+    "output": ["!eDP-1", "!IPAD", "*"],
+    "include": ["@DOTFILES@/graphical/waybar/modules.jsonc"],
+    "position": "bottom",
+    "modules-left": ["hyprland/workspaces"],
+    "modules-center": ["hyprland/window"],
+    "modules-right": ["pulseaudio", "custom/battery", "custom/ip", "custom/disk", "custom/memory", "custom/dunst", "idle_inhibitor", "privacy", "custom/kello", "load", "custom/temperature", "clock", "tray"],
+    "tray": { "spacing": 6, "icon-size": 24 }
   },
-  "pulseaudio": {
-    "scroll-step": 5,
-    "format-muted": "muted",
-    "on-click": "pavucontrol",
-    "on-click-right": "@DOTFILES@/scripts/volume toggle"
-  },
-  "custom/battery": {
-    "exec": "statusbar-waybar socket battery",
-    "return-type": "json"
-  },
-  "custom/default-route": {
-    "exec": "statusbar-waybar default-route",
-    "return-type": "json"
-  },
-  "custom/dunst": {
-    "exec": "statusbar-waybar dunst",
-    "return-type": "json",
-    "on-click-right": "pkill --newest -37 -f statusbar-waybar\\ dunst"
-  },
-  "privacy": {
-    "icon-spacing": 4,
-    "icon-size": 18,
-    "transition-duration": 250,
-    "modules": [
-      {
-        "type": "screenshare",
-        "tooltip": true,
-        "tooltip-icon-size": 24
-      },
-      {
-        "type": "audio-in",
-        "tooltip": true,
-        "tooltip-icon-size": 24
-      }
-    ]
-  },
-  "custom/kimai": {
-    "exec": "statusbar-waybar socket kimai",
-    "return-type": "json",
-    "on-click": "pkill --newest -35 -f statusbar-waybar\\ socket\\ kimai",
-    "on-click-right": "pkill --newest -37 -f statusbar-waybar\\ socket\\ kimai",
-    "on-click-middle": "pkill --newest -36 -f statusbar-waybar\\ socket\\ kimai"
-  },
-  "load": {
-    "format": "{load1:.2f}"
-  },
-  "custom/temperature": {
-    "exec": "statusbar-waybar temperature",
-    "return-type": "json"
-  },
-  "clock": {
-    "format": "(KW{:%V) %a, %d.%m. (%b) %H:%M}",
-    "tooltip-format": "<tt><small>{calendar}</small></tt>",
-    "interval": 2,
-    "locale": "de_DE.utf8",
-    "calendar": {
-      "mode": "year",
-      "mode-mon-col": 3,
-      "weeks-pos": "right",
-      "on-scroll": 1,
-      "format": {
-        "months":   "<span color='#000000'><b>{}</b></span>",
-        "days":     "<span color='#000000'><b>{}</b></span>",
-        "weeks":    "<span color='#2222ff'><b>KW{:%V}</b></span>",
-        "weekdays": "<span color='#2222ff'><b>{}</b></span>",
-        "today":    "<span color='#ff2222'><u><b>{}</b></u></span>"
-      }
-    }
-  },
-  "tray": {
-    "spacing": 5
+  {
+    // iPad (headless IPAD output streamed by Sunshine): only ~1194px wide,
+    // so fewer modules and time-only clock. Font size in style.css
+    "name": "ipad",
+    "output": "IPAD",
+    "include": ["@DOTFILES@/graphical/waybar/modules.jsonc"],
+    "position": "bottom",
+    "modules-left": ["hyprland/workspaces"],
+    "modules-right": ["pulseaudio", "custom/battery", "custom/ip", "custom/disk", "custom/memory", "custom/dunst", "idle_inhibitor", "privacy", "custom/kello", "load", "custom/temperature", "clock", "tray"],
+    "clock": { "format": "{:%H:%M}" },
+    "tray": { "spacing": 5, "icon-size": 16 }
   }
-}
+]

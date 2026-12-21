@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Waybar custom module: show the running kello timesheet.
+# Prints one JSON line for waybar ("return-type": "json").
+
+set -o nounset
+set -o pipefail
+
+status="$(kello status --json 2>/dev/null)"
+rc=$?
+
+if [ "${rc}" -eq 2 ] || [ -z "${status}" ]; then
+	echo '{"text": "kello: off", "tooltip": "kello app not running", "class": "off"}'
+	exit 0
+fi
+
+# Elapsed time of the running timesheet, if kello reports a start time
+elapsed=""
+begin="$(jq -r '.running[0] | .begin // .start // .startedAt // empty' <<<"${status}" 2>/dev/null)"
+if [ -n "${begin}" ] && start="$(date -d "${begin}" +%s 2>/dev/null)"; then
+	s=$(( $(date +%s) - start ))
+	elapsed="$(printf ' %d:%02d' $(( s / 3600 )) $(( s % 3600 / 60 )))"
+fi
+
+jq --compact-output --arg elapsed "${elapsed}" '
+	def short: if length > 30 then .[0:29] + "…" else . end;
+	if (.running | length) == 0 then
+		{text: "⏸ idle", tooltip: "No running timesheet", class: "idle"}
+	else
+		.running[0] as $r
+		| ($r.label // ([$r.customer, $r.project, $r.activity] | map(select(. != null)) | join(" / "))) as $label
+		| {
+			text: ("▶ " + ((($r.description // "") | select(. != "")) // $r.project // $label | short) + $elapsed),
+			tooltip: $label,
+			class: "running"
+		  }
+	end
+' <<<"${status}" || echo '{"text": "kello: ?", "class": "error"}'

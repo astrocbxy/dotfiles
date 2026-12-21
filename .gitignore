@@ -4,3 +4,7 @@
 
 /zsh/antidote/plugins.zsh
 /zsh/antidote/antidote/
+
+/zsh/antibody/
+/misc/htop_history
+/zsh/include/aliases-local.zsh

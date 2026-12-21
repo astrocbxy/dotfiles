@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Name=iPad Mirror Window
+Comment=Show the IPAD screen in a window (wl-mirror)
+TryExec=wl-mirror
+Exec=wl-mirror IPAD
+Icon=video-display
+Terminal=false
+Type=Application
+Categories=Utility;

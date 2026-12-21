@@ -48,11 +48,13 @@
 	showStash = true
 [init]
 	defaultBranch = master
-[user]
-	signingKey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM35Bq87SBWrEcoDqrZFOXyAmV/PJrSSu3hl3TdVvo4C janne
-[gpg "ssh"]
-	allowedSignersFile = @HOME@/.config/git/allowed_signers
 [gpg]
 	format = ssh
 [tag]
 	gpgSign = true
+[user]
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBOwdyxe0yfhVbAnWr4jHR7dArQ86poolWzMp/up4Sq6 chris-helsinki-laptop
+[gpg "ssh"]
+	allowedSignersFile = @HOME@/.ssh/allowed_signers
+[author]
+	email = chris.behrmann@helsinki-systems.de

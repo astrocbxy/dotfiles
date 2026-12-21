@@ -1,0 +1,94 @@
+// vi: sw=2 et
+// Module settings shared by all bars (included from config.jsonc)
+{
+  "hyprland/window": {
+    "separate-outputs": true,
+    "expand": true
+  },
+  "pulseaudio": {
+    "scroll-step": 5,
+    "format-muted": "muted",
+    "on-click": "pavucontrol",
+    "on-click-right": "@DOTFILES@/scripts/volume toggle"
+  },
+  "custom/battery": {
+    "exec": "statusbar-waybar socket battery",
+    "return-type": "json"
+  },
+  "custom/ip": {
+    "exec": "statusbar-waybar ip",
+    "return-type": "json"
+  },
+  "custom/disk": {
+    "exec": "statusbar-waybar disk",
+    "return-type": "json"
+  },
+  "custom/memory": {
+    "exec": "statusbar-waybar memory",
+    "return-type": "json"
+  },
+  "custom/dunst": {
+    "exec": "statusbar-waybar dunst",
+    "return-type": "json",
+    "on-click-right": "pkill --newest -37 -f statusbar-waybar\\ dunst"
+  },
+  // Toggle autolock: activated = hypridle neither locks nor blanks the screen.
+  // Shared state across all bars; resets to off when waybar restarts.
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "\uf06e", "deactivated": "\uf070" },
+    "tooltip-format-activated": "Autolock off (click to enable)",
+    "tooltip-format-deactivated": "Autolock on (click to disable)"
+  },
+  "privacy": {
+    "icon-spacing": 4,
+    "icon-size": 18,
+    "transition-duration": 250,
+    "modules": [
+      {
+        "type": "screenshare",
+        "tooltip": true,
+        "tooltip-icon-size": 24
+      },
+      {
+        "type": "audio-in",
+        "tooltip": true,
+        "tooltip-icon-size": 24
+      }
+    ]
+  },
+  "custom/kello": {
+    "exec": "@DOTFILES@/scripts/waybar-kello",
+    "return-type": "json",
+    "interval": 30,
+    "on-click": "kello open",
+    "on-click-right": "kello stop",
+    "on-click-middle": "kello restart"
+  },
+  "load": {
+    "format": "{load1:.2f}"
+  },
+  "custom/temperature": {
+    "exec": "statusbar-waybar temperature",
+    "return-type": "json"
+  },
+  "clock": {
+    "format": "(KW{:%V) %a, %d.%m. (%b) %H:%M}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "interval": 2,
+    "locale": "de_DE.utf8",
+    "calendar": {
+      "mode": "year",
+      "mode-mon-col": 3,
+      "weeks-pos": "right",
+      "on-scroll": 1,
+      "format": {
+        "months":   "<span color='#000000'><b>{}</b></span>",
+        "days":     "<span color='#000000'><b>{}</b></span>",
+        "weeks":    "<span color='#2222ff'><b>KW{:%V}</b></span>",
+        "weekdays": "<span color='#2222ff'><b>{}</b></span>",
+        "today":    "<span color='#ff2222'><u><b>{}</b></u></span>"
+      }
+    }
+  }
+}
